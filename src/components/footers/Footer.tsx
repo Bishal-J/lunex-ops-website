@@ -86,7 +86,22 @@ const Footer = () => {
               className="inline-flex shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
               aria-label="Lunex OPS home"
             >
-              <Image src="/logo.svg" alt="Lunex OPS" width={165} height={44} />
+              <Image
+                src="/logo-dark.svg"
+                alt="Lunex OPS"
+                width={165}
+                height={44}
+                className="block dark:hidden w-auto h-auto"
+                priority
+              />
+              <Image
+                src="/logo-light.svg"
+                alt="Lunex OPS"
+                width={165}
+                height={44}
+                className="hidden dark:block w-auto h-auto"
+                priority
+              />
             </Link>
 
             <p className="mt-5 max-w-sm text-sm leading-6 text-muted-foreground">
