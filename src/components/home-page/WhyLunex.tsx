@@ -1,11 +1,121 @@
+"use client";
+
+import { useRef } from "react";
 import { capabilities } from "@/data/static";
 import { ArrowUpRight } from "lucide-react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useGSAP } from "@gsap/react";
+
+import ScrollReveal from "../animations/ScrollReveal";
+
+gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 const WhyLunex = () => {
+  const container = useRef<HTMLElement>(null);
   const capabilityCount = String(capabilities.length).padStart(2, "0");
+
+  useGSAP(
+    () => {
+      const media = gsap.matchMedia();
+
+      media.add("(prefers-reduced-motion: no-preference)", () => {
+        // Technical panel entrance
+        const panelTimeline = gsap.timeline({
+          scrollTrigger: {
+            trigger: ".why-lunex-panel",
+            start: "top 82%",
+            once: true,
+          },
+        });
+
+        panelTimeline
+          .fromTo(
+            ".why-lunex-panel",
+            {
+              opacity: 0,
+              x: 35,
+            },
+            {
+              opacity: 1,
+              x: 0,
+              duration: 0.8,
+              ease: "power3.out",
+            },
+          )
+          .fromTo(
+            ".why-lunex-panel-header",
+            {
+              opacity: 0,
+              y: 10,
+            },
+            {
+              opacity: 1,
+              y: 0,
+              duration: 0.45,
+              ease: "power2.out",
+            },
+            "-=0.35",
+          )
+          .fromTo(
+            ".capability-item",
+            {
+              opacity: 0,
+              y: 18,
+            },
+            {
+              opacity: 1,
+              y: 0,
+              duration: 0.5,
+              stagger: 0.08,
+              ease: "power2.out",
+            },
+            "-=0.1",
+          )
+          .fromTo(
+            ".why-lunex-panel-footer",
+            {
+              opacity: 0,
+              y: 8,
+            },
+            {
+              opacity: 1,
+              y: 0,
+              duration: 0.45,
+              ease: "power2.out",
+            },
+            "-=0.15",
+          );
+
+        // Bottom statement reveal
+        gsap.fromTo(
+          ".why-lunex-statement",
+          {
+            opacity: 0,
+            y: 30,
+          },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.8,
+            ease: "power3.out",
+            scrollTrigger: {
+              trigger: ".why-lunex-statement",
+              start: "top 88%",
+              once: true,
+            },
+          },
+        );
+      });
+
+      return () => media.revert();
+    },
+    { scope: container },
+  );
 
   return (
     <section
+      ref={container}
       aria-labelledby="why-lunex-heading"
       className="border-b border-border bg-background"
     >
@@ -13,38 +123,46 @@ const WhyLunex = () => {
         <div className="grid gap-16 lg:grid-cols-[1fr_1fr] lg:items-center lg:gap-24">
           {/* Message */}
           <div>
-            <div className="flex items-center gap-3">
-              <span aria-hidden="true" className="size-2 bg-primary" />
+            <ScrollReveal>
+              <div className="flex items-center gap-3">
+                <span aria-hidden="true" className="size-2 bg-primary" />
 
-              <p className="font-label text-xs uppercase tracking-[0.18em] text-muted-foreground">
-                Why Lunex <span className="text-primary">OPS</span>
+                <p className="font-label text-xs uppercase tracking-[0.18em] text-muted-foreground">
+                  Why Lunex <span className="text-primary">OPS</span>
+                </p>
+              </div>
+            </ScrollReveal>
+
+            <ScrollReveal delay={0.1}>
+              <h2
+                id="why-lunex-heading"
+                className="mt-8 max-w-xl text-4xl font-semibold leading-[0.98] tracking-[-0.045em] text-foreground sm:text-5xl lg:text-6xl"
+              >
+                Engineering that supports the experience.
+              </h2>
+            </ScrollReveal>
+
+            <ScrollReveal delay={0.2}>
+              <p className="mt-6 max-w-xl text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
+                Strong digital products bring thoughtful interfaces and
+                dependable technology together.
               </p>
-            </div>
+            </ScrollReveal>
 
-            <h2
-              id="why-lunex-heading"
-              className="mt-8 max-w-xl text-4xl font-semibold leading-[0.98] tracking-[-0.045em] text-foreground sm:text-5xl lg:text-6xl"
-            >
-              Engineering that supports the experience.
-            </h2>
-
-            <p className="mt-6 max-w-xl text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
-              Strong digital products bring thoughtful interfaces and dependable
-              technology together.
-            </p>
-
-            <p className="mt-5 max-w-lg text-sm leading-6 text-muted-foreground">
-              From responsive interfaces and integrations to authentication,
-              payments, and data-driven systems, Lunex{" "}
-              <span className="text-primary">OPS</span> helps turn complex
-              requirements into clear, usable digital experiences.
-            </p>
+            <ScrollReveal delay={0.3}>
+              <p className="mt-5 max-w-lg text-sm leading-6 text-muted-foreground">
+                From responsive interfaces and integrations to authentication,
+                payments, and data-driven systems, Lunex{" "}
+                <span className="text-primary">OPS</span> helps turn complex
+                requirements into clear, usable digital experiences.
+              </p>
+            </ScrollReveal>
           </div>
 
           {/* Technical System */}
-          <div className="border border-border bg-card">
+          <div className="why-lunex-panel border border-border bg-card">
             {/* Header */}
-            <div className="flex items-center justify-between border-b border-border px-5 py-4">
+            <div className="why-lunex-panel-header flex items-center justify-between border-b border-border px-5 py-4">
               <span className="font-label text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
                 Engineering capabilities
               </span>
@@ -59,7 +177,7 @@ const WhyLunex = () => {
               {capabilities.map((capability, index) => (
                 <div
                   key={capability}
-                  className={`group flex min-h-16 items-center justify-between border-b border-border px-5 py-4 transition-colors duration-200 hover:bg-muted ${
+                  className={`capability-item group flex min-h-16 items-center justify-between border-b border-border px-5 py-4 transition-colors duration-200 hover:bg-muted ${
                     index % 2 === 0 ? "sm:border-r" : ""
                   } ${
                     index === capabilities.length - 1
@@ -89,7 +207,7 @@ const WhyLunex = () => {
             </div>
 
             {/* System Footer */}
-            <div className="flex flex-col gap-3 border-t border-border px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="why-lunex-panel-footer flex flex-col gap-3 border-t border-border px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
               <span className="font-label text-[9px] uppercase tracking-[0.14em] text-muted-foreground">
                 Infrastructure / Interface / Performance
               </span>
@@ -104,7 +222,7 @@ const WhyLunex = () => {
 
         {/* Bottom Statement */}
         <div className="mt-16 border-t border-border pt-6">
-          <p className="max-w-4xl text-2xl font-medium leading-tight tracking-tight text-foreground sm:text-3xl lg:text-4xl">
+          <p className="why-lunex-statement max-w-4xl text-2xl font-medium leading-tight tracking-tight text-foreground sm:text-3xl lg:text-4xl">
             The technology works behind the scenes.{" "}
             <span className="text-muted-foreground">
               The experience remains clear and simple.

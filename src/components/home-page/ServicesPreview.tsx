@@ -1,19 +1,61 @@
-import Link from "next/link";
+"use client";
 
+import Link from "next/link";
+import { useRef } from "react";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useGSAP } from "@gsap/react";
 
 import { services } from "@/data/static";
+import ScrollReveal from "../animations/ScrollReveal";
+
+gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 const ServicesPreview = () => {
+  const container = useRef<HTMLElement>(null);
+
+  useGSAP(
+    () => {
+      const media = gsap.matchMedia();
+
+      media.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap.fromTo(
+          ".service-card",
+          {
+            opacity: 0,
+            y: 50,
+          },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.8,
+            stagger: 0.18,
+            ease: "power3.out",
+            scrollTrigger: {
+              trigger: ".services-grid",
+              start: "top 80%",
+              once: true,
+            },
+          },
+        );
+      });
+
+      return () => media.revert();
+    },
+    { scope: container },
+  );
+
   return (
     <section
+      ref={container}
       aria-labelledby="services-heading"
       className="border-b border-border bg-background"
     >
       <div className="mx-auto max-w-7xl px-6 py-20 lg:px-8 lg:py-28">
         {/* Section Header */}
         <div className="grid gap-8 lg:grid-cols-[0.75fr_1.25fr]">
-          <div>
+          <ScrollReveal>
             <div className="flex items-center gap-3">
               <span aria-hidden="true" className="size-2 bg-primary" />
 
@@ -21,24 +63,24 @@ const ServicesPreview = () => {
                 What We Build
               </p>
             </div>
-          </div>
+          </ScrollReveal>
 
-          <div>
+          <ScrollReveal delay={0.1}>
             <h2
               id="services-heading"
               className="max-w-3xl text-4xl font-semibold leading-none tracking-[-0.045em] text-foreground sm:text-5xl lg:text-6xl"
             >
               Digital products designed to solve real business needs.
             </h2>
-          </div>
+          </ScrollReveal>
         </div>
 
         {/* Services */}
-        <div className="mt-16 grid gap-px border border-border bg-border md:grid-cols-3">
+        <div className="services-grid mt-16 grid gap-px border border-border bg-border md:grid-cols-3">
           {services.map((service) => (
             <article
               key={service.number}
-              className="group relative flex min-h-97.5 flex-col bg-background p-6 transition-colors duration-300 hover:bg-card sm:p-8"
+              className="service-card group relative flex min-h-97.5 flex-col bg-background p-6 transition-colors duration-300 hover:bg-card sm:p-8"
             >
               {/* Number and Icon */}
               <div className="flex items-center justify-between">
@@ -87,15 +129,17 @@ const ServicesPreview = () => {
         </div>
 
         {/* Bottom Metadata */}
-        <div className="mt-5 flex items-center justify-between">
-          <span className="font-label text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
-            Digital capabilities
-          </span>
+        <ScrollReveal delay={0.15}>
+          <div className="mt-5 flex items-center justify-between">
+            <span className="font-label text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+              Digital capabilities
+            </span>
 
-          <span className="font-label text-[10px] text-muted-foreground">
-            {String(services.length).padStart(2, "0")} services
-          </span>
-        </div>
+            <span className="font-label text-[10px] text-muted-foreground">
+              {String(services.length).padStart(2, "0")} services
+            </span>
+          </div>
+        </ScrollReveal>
       </div>
     </section>
   );

@@ -5,6 +5,7 @@ import { Geist, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import Header from "@/components/headers/Header";
 import Footer from "@/components/footers/Footer";
+import SmoothScrolling from "@/components/lenis/SmoothScrolling";
 
 const geist = Geist({
   variable: "--font-geist",
@@ -69,9 +70,11 @@ export default function RootLayout({
       className={`${geist.variable} ${jetbrainsMono.variable} antialiased`}
     >
       <body>
-        <Header />
-        {children}
-        <Footer />
+        <SmoothScrolling>
+          <Header />
+          {children}
+          <Footer />
+        </SmoothScrolling>
       </body>
     </html>
   );

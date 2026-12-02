@@ -4,7 +4,7 @@ export const metadata: Metadata = {
   title: "Design System",
 };
 
-export default function Home() {
+export default function DesignSystem() {
   return (
     <main className="min-h-screen bg-background text-foreground">
       {/* Header */}

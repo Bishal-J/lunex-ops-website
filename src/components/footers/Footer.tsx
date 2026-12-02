@@ -1,19 +1,86 @@
+"use client";
+
+import { useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useGSAP } from "@gsap/react";
 
-import { exploreLinks, serviceLinks } from "@/data/static";
+import { exploreLinks, serviceLinks, legalLinks } from "@/data/static";
+
+gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 const Footer = () => {
+  const container = useRef<HTMLElement>(null);
   const currentYear = new Date().getFullYear();
 
+  useGSAP(
+    () => {
+      const root = container.current;
+      if (!root) return;
+
+      const media = gsap.matchMedia();
+
+      media.add("(prefers-reduced-motion: no-preference)", () => {
+        const brand = root.querySelector(".footer-brand");
+        const columns = root.querySelectorAll(".footer-column");
+        const bottom = root.querySelector(".footer-bottom");
+
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: root,
+            start: "top 85%",
+            once: true,
+          },
+        });
+
+        tl.fromTo(
+          brand,
+          { opacity: 0, y: 30 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.7,
+            ease: "power3.out",
+          },
+        )
+          .fromTo(
+            columns,
+            { opacity: 0, y: 25 },
+            {
+              opacity: 1,
+              y: 0,
+              duration: 0.65,
+              stagger: 0.12,
+              ease: "power3.out",
+            },
+            "-=0.4",
+          )
+          .fromTo(
+            bottom,
+            { opacity: 0, y: 15 },
+            {
+              opacity: 1,
+              y: 0,
+              duration: 0.6,
+              ease: "power2.out",
+            },
+            "-=0.2",
+          );
+      });
+
+      return () => media.revert();
+    },
+    { scope: container },
+  );
+
   return (
-    <footer className="border-t border-border bg-background">
+    <footer ref={container} className="border-t border-border bg-background">
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
-        {/* Main Footer */}
-        <div className="grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr] lg:gap-8 lg:py-20">
-          {/* Brand */}
-          <div className="max-w-md">
+        <div className="grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr_1fr] lg:gap-8 lg:py-20">
+          <div className="footer-brand max-w-md">
             <Link
               href="/"
               className="inline-flex shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
@@ -29,8 +96,7 @@ const Footer = () => {
             </p>
           </div>
 
-          {/* Explore */}
-          <div>
+          <div className="footer-column">
             <p
               id="footer-explore-heading"
               className="font-label text-xs uppercase tracking-[0.16em] text-muted-foreground"
@@ -54,8 +120,7 @@ const Footer = () => {
             </nav>
           </div>
 
-          {/* Services */}
-          <div>
+          <div className="footer-column">
             <p
               id="footer-services-heading"
               className="font-label text-xs uppercase tracking-[0.16em] text-muted-foreground"
@@ -79,8 +144,31 @@ const Footer = () => {
             </nav>
           </div>
 
-          {/* Contact */}
-          <div>
+          <div className="footer-column">
+            <p
+              id="footer-legal-heading"
+              className="font-label text-xs uppercase tracking-[0.16em] text-muted-foreground"
+            >
+              Legal
+            </p>
+
+            <nav
+              aria-labelledby="footer-legal-heading"
+              className="mt-5 flex flex-col items-start gap-3"
+            >
+              {legalLinks.map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className="text-sm text-foreground transition-colors hover:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </nav>
+          </div>
+
+          <div className="footer-column">
             <p
               id="footer-contact-heading"
               className="font-label text-xs uppercase tracking-[0.16em] text-muted-foreground"
@@ -102,8 +190,7 @@ const Footer = () => {
           </div>
         </div>
 
-        {/* Bottom */}
-        <div className="flex flex-col gap-3 border-t border-border py-6 sm:flex-row sm:items-center sm:justify-between">
+        <div className="footer-bottom flex flex-col gap-3 border-t border-border py-6 sm:flex-row sm:items-center sm:justify-between">
           <p className="font-label text-[11px] text-muted-foreground">
             © {currentYear} Lunex <span className="text-primary">OPS</span>. All
             rights reserved.
