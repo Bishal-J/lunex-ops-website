@@ -1,16 +1,22 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowUpRight, Loader2 } from "lucide-react";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useGSAP } from "@gsap/react";
 import {
   ContactFormValues,
   contactSchema,
   projectTypes,
 } from "@/validations/project-form";
 
+gsap.registerPlugin(ScrollTrigger, useGSAP);
+
 const ProjectForm = () => {
+  const container = useRef<HTMLElement>(null);
   const [submitError, setSubmitError] = useState("");
   const [submitSuccess, setSubmitSuccess] = useState(false);
 
@@ -73,13 +79,140 @@ const ProjectForm = () => {
   const labelClass =
     "mb-2 block font-label text-[10px] uppercase tracking-[0.14em] text-muted-foreground";
 
+  useGSAP(
+    () => {
+      const root = container.current;
+
+      if (!root) return;
+
+      const mm = gsap.matchMedia();
+
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        const introLabel = root.querySelector(".project-form-label");
+        const introHeading = root.querySelector(".project-form-heading");
+        const introDescription = root.querySelector(
+          ".project-form-description",
+        );
+        const introNote = root.querySelector(".project-form-required");
+        const form = root.querySelector(".project-form-element");
+        const formFields = root.querySelectorAll(".project-form-field");
+        const submitArea = root.querySelector(".project-form-submit");
+        const metadata = root.querySelector(".project-form-metadata");
+
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: root,
+            start: "top 75%",
+            once: true,
+          },
+        });
+
+        tl.fromTo(
+          introLabel,
+          { y: 15, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.6,
+            ease: "power3.out",
+          },
+        )
+          .fromTo(
+            introHeading,
+            { y: 35, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.85,
+              ease: "power3.out",
+            },
+            "-=0.3",
+          )
+          .fromTo(
+            introDescription,
+            { y: 20, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.7,
+              ease: "power3.out",
+            },
+            "-=0.5",
+          )
+          .fromTo(
+            introNote,
+            { y: 15, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.6,
+              ease: "power3.out",
+            },
+            "-=0.35",
+          )
+          .fromTo(
+            form,
+            { y: 25, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.8,
+              ease: "power3.out",
+            },
+            "-=0.45",
+          )
+          .fromTo(
+            formFields,
+            { y: 18, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.55,
+              stagger: 0.06,
+              ease: "power3.out",
+            },
+            "-=0.4",
+          )
+          .fromTo(
+            submitArea,
+            { y: 18, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.6,
+              ease: "power3.out",
+            },
+            "-=0.25",
+          )
+          .fromTo(
+            metadata,
+            { y: 15, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.6,
+              ease: "power3.out",
+            },
+            "-=0.2",
+          );
+
+        return () => {
+          tl.scrollTrigger?.kill();
+          tl.kill();
+        };
+      });
+
+      return () => mm.revert();
+    },
+    { scope: container },
+  );
+
   return (
-    <section className="border-b border-border bg-background">
+    <section ref={container} className="border-b border-border bg-background">
       <div className="mx-auto max-w-7xl px-6 py-20 lg:px-8 lg:py-28">
         <div className="grid gap-12 lg:grid-cols-[0.65fr_1.35fr] lg:gap-24">
-          {/* Introduction */}
-          <div className="lg:sticky lg:top-28 lg:self-start">
-            <div className="flex items-center gap-3">
+          <div className="project-form-intro lg:sticky lg:top-28 lg:self-start">
+            <div className="project-form-label flex items-center gap-3">
               <span className="size-2 bg-primary" />
 
               <p className="font-label text-xs uppercase tracking-[0.18em] text-muted-foreground">
@@ -87,32 +220,30 @@ const ProjectForm = () => {
               </p>
             </div>
 
-            <h2 className="mt-8 max-w-md text-3xl font-semibold leading-none tracking-[-0.04em] text-foreground sm:text-4xl">
+            <h2 className="project-form-heading mt-8 max-w-md text-3xl font-semibold leading-none tracking-[-0.04em] text-foreground sm:text-4xl">
               Tell us what you&apos;re building.
             </h2>
 
-            <p className="mt-5 max-w-md text-sm leading-6 text-muted-foreground">
+            <p className="project-form-description mt-5 max-w-md text-sm leading-6 text-muted-foreground">
               You don&apos;t need to have everything figured out. Give us the
               context, and we&apos;ll help understand what comes next.
             </p>
 
-            <div className="mt-10 border-t border-border pt-5">
+            <div className="project-form-required mt-10 border-t border-border pt-5">
               <p className="font-label text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
                 All fields marked * are required
               </p>
             </div>
           </div>
 
-          {/* Form */}
           <div>
             <form
               onSubmit={handleSubmit(onSubmit)}
               noValidate
-              className="border border-border bg-card"
+              className="project-form-element border border-border bg-card"
             >
               <div className="grid gap-0 sm:grid-cols-2">
-                {/* Name */}
-                <div className="border-b border-border p-5 sm:border-r">
+                <div className="project-form-field border-b border-border p-5 sm:border-r">
                   <label htmlFor="name" className={labelClass}>
                     Name <span className="text-primary">*</span>
                   </label>
@@ -133,8 +264,7 @@ const ProjectForm = () => {
                   )}
                 </div>
 
-                {/* Company */}
-                <div className="border-b border-border p-5">
+                <div className="project-form-field border-b border-border p-5">
                   <label htmlFor="company" className={labelClass}>
                     Company
                   </label>
@@ -149,8 +279,7 @@ const ProjectForm = () => {
                   />
                 </div>
 
-                {/* Email */}
-                <div className="border-b border-border p-5 sm:border-r">
+                <div className="project-form-field border-b border-border p-5 sm:border-r">
                   <label htmlFor="email" className={labelClass}>
                     Email <span className="text-primary">*</span>
                   </label>
@@ -171,8 +300,7 @@ const ProjectForm = () => {
                   )}
                 </div>
 
-                {/* Phone */}
-                <div className="border-b border-border p-5">
+                <div className="project-form-field border-b border-border p-5">
                   <label htmlFor="phone" className={labelClass}>
                     Phone
                   </label>
@@ -193,8 +321,7 @@ const ProjectForm = () => {
                   )}
                 </div>
 
-                {/* Website */}
-                <div className="border-b border-border p-5">
+                <div className="project-form-field border-b border-border p-5">
                   <label htmlFor="website" className={labelClass}>
                     Website
                   </label>
@@ -215,8 +342,7 @@ const ProjectForm = () => {
                   )}
                 </div>
 
-                {/* Industry */}
-                <div className="border-b border-border p-5">
+                <div className="project-form-field border-b border-border p-5">
                   <label htmlFor="industry" className={labelClass}>
                     Industry
                   </label>
@@ -236,8 +362,7 @@ const ProjectForm = () => {
                   )}
                 </div>
 
-                {/* Project Type */}
-                <div className="border-b border-border p-5 sm:col-span-2">
+                <div className="project-form-field border-b border-border p-5 sm:col-span-2">
                   <label htmlFor="projectType" className={labelClass}>
                     Project Type <span className="text-primary">*</span>
                   </label>
@@ -266,8 +391,7 @@ const ProjectForm = () => {
                   )}
                 </div>
 
-                {/* Budget */}
-                <div className="border-b border-border p-5 sm:border-r">
+                <div className="project-form-field border-b border-border p-5 sm:border-r">
                   <label htmlFor="budget" className={labelClass}>
                     Budget
                   </label>
@@ -279,7 +403,8 @@ const ProjectForm = () => {
                     defaultValue=""
                   >
                     <option value="">Select a range</option>
-                    <option value="Under ₹1L">Under ₹1L</option>
+                    <option value="Under ₹40K">Under ₹40K</option>
+                    <option value="₹40K – ₹1L">₹40K – ₹1L</option>
                     <option value="₹1L – ₹3L">₹1L – ₹3L</option>
                     <option value="₹3L – ₹5L">₹3L – ₹5L</option>
                     <option value="₹5L – ₹10L">₹5L – ₹10L</option>
@@ -288,8 +413,7 @@ const ProjectForm = () => {
                   </select>
                 </div>
 
-                {/* Timeline */}
-                <div className="border-b border-border p-5">
+                <div className="project-form-field border-b border-border p-5">
                   <label htmlFor="timeline" className={labelClass}>
                     Timeline
                   </label>
@@ -309,8 +433,7 @@ const ProjectForm = () => {
                   </select>
                 </div>
 
-                {/* Project Details */}
-                <div className="border-b border-border p-5 sm:col-span-2">
+                <div className="project-form-field border-b border-border p-5 sm:col-span-2">
                   <label htmlFor="projectDetails" className={labelClass}>
                     Project Details <span className="text-primary">*</span>
                   </label>
@@ -330,8 +453,7 @@ const ProjectForm = () => {
                   )}
                 </div>
 
-                {/* Referral */}
-                <div className="border-b border-border p-5 sm:col-span-2">
+                <div className="project-form-field border-b border-border p-5 sm:col-span-2">
                   <label htmlFor="referral" className={labelClass}>
                     How did you hear about us?
                   </label>
@@ -346,8 +468,7 @@ const ProjectForm = () => {
                 </div>
               </div>
 
-              {/* Submit */}
-              <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
+              <div className="project-form-submit flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
                 <p className="max-w-sm text-xs leading-5 text-muted-foreground">
                   By submitting this form, you&apos;re giving us the information
                   we need to understand your project.
@@ -372,7 +493,6 @@ const ProjectForm = () => {
                 </button>
               </div>
 
-              {/* Success */}
               {submitSuccess && (
                 <div
                   role="status"
@@ -383,7 +503,6 @@ const ProjectForm = () => {
                 </div>
               )}
 
-              {/* Error */}
               {submitError && (
                 <div
                   role="alert"
@@ -396,8 +515,7 @@ const ProjectForm = () => {
           </div>
         </div>
 
-        {/* Metadata */}
-        <div className="mt-16 flex items-center justify-between border-t border-border pt-5">
+        <div className="project-form-metadata mt-16 flex items-center justify-between border-t border-border pt-5">
           <span className="font-label text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
             Project Intake / Lunex <span className="text-primary">ops</span>
           </span>
